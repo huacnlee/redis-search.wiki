@@ -150,3 +150,23 @@ Redis::Search.query("Post", params[:q], :conditions => {:sex => 1, :state => 3})
 ```ruby
 Redis::Search.complete("Post", params[:q], :conditions => {:sex => 0})
 ```
+
+## 重建索引
+
+redis-search 装好后会自动索引新数据，但是如果是在已有数据的项目上面安装或者 Redis 数据丢失，那就需要用重建索引的功能
+
+用法:
+```shell
+$ rake redis_search:index
+```
+
+此处 ActiveRecord 可能会有问题，应为 redis_search:index 无法知道你有那些 Model 定义了 redis_search_index，那就需要做点小改动，在 rake 任务之前调用一下那些有定义 redis_search_index 的 Model，比如:
+
+User, Post 两个 Model 有定义 redis_search_index
+config/initializes/redis_search.rb 的最后加入
+```ruby
+User.new
+Post.new
+```
+
+这样 `rake redis_search:index` 就可以运行了(此处求改进)
