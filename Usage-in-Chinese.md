@@ -5,6 +5,7 @@ redis-search 是一款基于 Redis 的高效搜索组件
 * 实时更新搜索索引
 * 高效
 * 分词搜索和逐字匹配搜索
+* 别名搜索
 * 支持 ActiveRecord 和 Mongoid 
 * 暂时只能用一个字段做为排序条件
 * 中文同音词，汉语拼音搜索支持
@@ -90,11 +91,14 @@ class User
   include Redis::Search
 
   field :name
+  # 别名
+  field :alias_names, :type => Array
   field :tagline
   field :email
   field :followers_count
 
   redis_search_index(:title_field => :name,
+                     :alias_field => :alias_names,
                      :prefix_index_enable => true,
                      :score_field => :followers_count,
                      :ext_fields => [:email,:tagline])
@@ -122,6 +126,7 @@ end
 ## redis_search_index 参数说明
 
 * title_field 用于搜索的字段，只能一个
+* alias_field 别名字段，你可以指定一个 Array 或 String 的字段，里面的内容也会作为搜索比配项，如果是 String 类型，将会自动以英文逗号分割为多个别名
 * score_field 用于排序的字段，也是只能一个
 * condition_fields 附加条件的字段，比如，可以把 sex 放进去，搜索的时候就可以选择只搜索男或女的
 * ext_fields 是将一些需要放入搜索结果的字段存如索引，可以有很多个，但适当，已节省内存（因为 redis-search 搜索是不通过数据库的）
