@@ -20,6 +20,7 @@ redis-search 是一款基于 Redis 的高效搜索组件
 ## 安装
 
 修改 Gemfile
+
 ```ruby
 gem 'redis','>= 2.1.1'
 gem 'chinese_pinyin', '0.4.1'
@@ -28,12 +29,13 @@ gem 'redis-namespace','~> 1.1.0'
 gem 'redis-search', '0.6.3'
 ```
 
-`bundle install`
+```bash
+bundle install
+```
 
 ## 配置 redis-search
 
-新建一个文件 
-config/initializes/redis_search.rb
+新建一个文件 `config/initializes/redis_search.rb`
 
 ```ruby
 require "redis"
@@ -58,9 +60,11 @@ end
 ## 使用
 
 ### Model 配置
+
 给需要搜索的 Model 加入 redis-search 引用，例如:
 
 app/models/post.rb
+
 ```ruby
 class Post
   include Mongoid::Document
@@ -85,6 +89,7 @@ end
 ```
 
 app/models/user.rb
+
 ```ruby
 class User
   include Mongoid::Document
@@ -108,6 +113,7 @@ end
 ### Controller 里面
 
 app/controllers/search_controller.rb
+
 ```ruby
 class SearchController < ApplicationController
   # GET /searchs?q=title
@@ -142,6 +148,7 @@ end
 * conditions Hash 类型 附加条件，里面可以有多个,多个 conditions 条件将会以 and 的方式组合，另外参数必须提前在 redis_search_index 的 condition_fields 里面定义过的才可以
 
 用法:
+
 ```ruby
 Redis::Search.query("Post", params[:q], :conditions => {:sex => 1, :state => 3})
 ```
@@ -152,6 +159,7 @@ Redis::Search.query("Post", params[:q], :conditions => {:sex => 1, :state => 3})
 使用场景可以用在，匹配用户名，地名，email，分类，Tag等
 
 用法:
+
 ```ruby
 Redis::Search.complete("Post", params[:q], :conditions => {:sex => 0})
 ```
@@ -161,14 +169,17 @@ Redis::Search.complete("Post", params[:q], :conditions => {:sex => 0})
 redis-search 装好后会自动索引新数据，但是如果是在已有数据的项目上面安装或者 Redis 数据丢失，那就需要用重建索引的功能
 
 用法:
-```shell
+
+```bash
 $ rake redis_search:index
 ```
 
 此处 ActiveRecord 可能会有问题，应为 redis_search:index 无法知道你有那些 Model 定义了 redis_search_index，那就需要做点小改动，在 rake 任务之前调用一下那些有定义 redis_search_index 的 Model，比如:
 
 User, Post 两个 Model 有定义 redis_search_index
+
 config/initializes/redis_search.rb 的最后加入
+
 ```ruby
 User.new
 Post.new
