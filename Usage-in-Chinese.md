@@ -188,3 +188,22 @@ Post.new
 ```
 
 这样 `rake redis_search:index` 就可以运行了(此处求改进)。
+
+# try add following lines to  redis_search.rb
+ActiveRecord::Base.connection.tables.map do |model|
+  _name = model.capitalize.singularize.camelize
+  if  Kernel.class_defined?(_name)
+    _class=eval _name
+    _class.new if _class.respond_to?(:redis_search_index)
+  end
+end
+# and define Kernel method
+module Kernel
+  def class_defined?(class_name)
+    begin
+      return self.const_get(class_name).is_a?(Class)
+    rescue NameError
+      return false
+    end
+  end
+end
