@@ -189,7 +189,8 @@ Post.new
 
 这样 `rake redis_search:index` 就可以运行了(此处求改进)。
 
-# try add following lines to  redis_search.rb
+>  try add following lines to  redis_search.rb
+`
 ActiveRecord::Base.connection.tables.map do |model|
   _name = model.capitalize.singularize.camelize
   if  Kernel.class_defined?(_name)
@@ -197,7 +198,9 @@ ActiveRecord::Base.connection.tables.map do |model|
     _class.new if _class.respond_to?(:redis_search_index)
   end
 end
-# and define Kernel method
+`
+>  and define Kernel method
+`
 module Kernel
   def class_defined?(class_name)
     begin
@@ -207,3 +210,4 @@ module Kernel
     end
   end
 end
+`
