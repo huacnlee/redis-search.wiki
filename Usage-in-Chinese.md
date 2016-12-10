@@ -25,10 +25,10 @@ redis-search 是一款基于 Redis 的高效搜索组件
 
 ```ruby
 gem 'redis','>= 2.1.1'
-gem 'chinese_pinyin', '0.4.1'
-gem 'rmmseg-cpp-huacnlee', '0.2.9'
-gem 'redis-namespace','~> 1.1.0'
-gem 'redis-search', '0.6.3'
+gem 'chinese_pinyin'
+gem 'rmmseg-cpp-huacnlee'
+gem 'redis-namespace'
+gem 'redis-search'
 ```
 
 ```bash
@@ -37,7 +37,7 @@ bundle install
 
 ## 配置 redis-search
 
-新建一个文件 `config/initializes/redis_search.rb`
+新建一个文件 `config/initializers/redis_search.rb`
 
 ```ruby
 require "redis"
