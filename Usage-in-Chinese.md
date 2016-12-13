@@ -79,10 +79,10 @@ class Post
   belongs_to :user
   belongs_to :category
 
-  redis_search_index(:title_field => :title,
-                     :score_field => :hits,
-                     :condition_fields => [:user_id, :category_id],
-                     :ext_fields => [:category_name])
+  redis_search(:title_field => :title,
+               :score_field => :hits,
+               :condition_fields => [:user_id, :category_id],
+               :ext_fields => [:category_name])
 
   def category_name
     self.category.name
@@ -104,11 +104,11 @@ class User
   field :email
   field :followers_count
 
-  redis_search_index(:title_field => :name,
-                     :alias_field => :alias_names,
-                     :prefix_index_enable => true,
-                     :score_field => :followers_count,
-                     :ext_fields => [:email,:tagline])
+  redis_search(:title_field => :name,
+               :alias_field => :alias_names,
+               :prefix_index_enable => true,
+               :score_field => :followers_count,
+               :ext_fields => [:email,:tagline])
 end
 ```
 
@@ -131,7 +131,7 @@ end
 ```
 
 
-## redis_search_index 参数说明
+## redis_search 参数说明
 
 * title_field 用于搜索的字段，只能一个
 * alias_field 别名字段，你可以指定一个 Array 或 String 的字段，里面的内容也会作为搜索比配项，如果是 String 类型，将会自动以英文逗号分割为多个别名
@@ -143,11 +143,11 @@ end
 
 ### Redis::Search.query 分词搜索
 
-这个方法将会调用分词组件将第二个参数分词然后模糊搜索，排序将会自动按照 redis_search_index 的 score_field 字段降序排列
+这个方法将会调用分词组件将第二个参数分词然后模糊搜索，排序将会自动按照 redis_search 的 score_field 字段降序排列
 
 * 参数1 需要搜索的 Model 名称，字符串，注意大小写
 * 参数2 需要搜索的字符
-* conditions Hash 类型 附加条件，里面可以有多个,多个 conditions 条件将会以 and 的方式组合，另外参数必须提前在 redis_search_index 的 condition_fields 里面定义过的才可以
+* conditions Hash 类型 附加条件，里面可以有多个,多个 conditions 条件将会以 and 的方式组合，另外参数必须提前在 redis_search 的 condition_fields 里面定义过的才可以
 
 用法:
 
@@ -174,40 +174,4 @@ redis-search 装好后会自动索引新数据，但是如果是在已有数据�
 
 ```bash
 $ rake redis_search:index
-```
-
-此处 ActiveRecord 可能会有问题，因为 redis_search:index 无法知道你有哪些 Model 定义了 redis_search_index，那就需要做点小改动，在 rake 任务之前调用一下那些有定义 redis_search_index 的 Model，比如:
-
-User, Post 两个 Model 有定义 redis_search_index
-
-config/initializes/redis_search.rb 的最后加入
-
-```ruby
-User.new
-Post.new
-```
-
-这样 `rake redis_search:index` 就可以运行了(此处求改进)。
-
->  try add following lines to  redis_search.rb
-```ruby
-ActiveRecord::Base.connection.tables.map do |model|
-  _name = model.capitalize.singularize.camelize
-  if  Kernel.class_defined?(_name)
-    _class=eval _name
-    _class.new if _class.respond_to?(:redis_search_index)
-  end
-end
-```
->  and define Kernel method
-```ruby
-module Kernel
-  def class_defined?(class_name)
-    begin
-      return self.const_get(class_name).is_a?(Class)
-    rescue NameError
-      return false
-    end
-  end
-end
 ```
